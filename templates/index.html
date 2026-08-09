@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Scorecard PDF Downloader — Bulk download scorecards from iiiexams.org">
+    <title>Scorecard PDF Downloader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ================================================================
+           Design System — HDFC Life Theme
+           ================================================================ */
+        :root {
+            /* Brand Colors */
+            --hdfc-navy:        #1a2547;
+            --hdfc-navy-dark:   #111a36;
+            --hdfc-red:         #ed1c24;
+            --hdfc-red-dark:    #c41018;
+            --hdfc-red-light:   #fff0f0;
+            --hdfc-blue:        #0033a0;
+            --hdfc-maroon:      #8b1a1a;
+
+            /* Background */
+            --color-bg-page:    #f4f6f9;
+            --color-bg-card:    #ffffff;
+            --color-bg-input:   #f8f9fb;
+            --color-bg-header:  var(--hdfc-navy);
+
+            /* Text */
+            --color-text-primary:   #1e293b;
+            --color-text-secondary: #64748b;
+            --color-text-muted:     #94a3b8;
+            --color-text-white:     #ffffff;
+
+            /* Status */
+            --color-success:    #16a34a;
+            --color-danger:     #dc2626;
+            --color-warning:    #d97706;
+            --color-info:       #2563eb;
+
+            /* Borders */
+            --color-border:     #e2e8f0;
+            --color-border-light: #f1f5f9;
+
+            /* Shadows */
+            --shadow-sm:    0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md:    0 4px 6px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.04);
+            --shadow-lg:    0 10px 25px rgba(0,0,0,0.08);
+
+            /* Typography */
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+            /* Spacing */
+            --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+            --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem;
+            --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+
+            /* Borders */
+            --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px;
+            --radius-xl: 16px; --radius-full: 9999px;
+
+            /* Transitions */
+            --transition-fast: 150ms ease;
+            --transition-base: 250ms ease;
+        }
+
+        /* ================================================================
+           Reset & Base
+           ================================================================ */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--color-bg-page);
+            color: var(--color-text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ================================================================
+           Top Header / Navbar
+           ================================================================ */
+        .top-header {
+            background: var(--color-bg-header);
+            padding: 0 var(--space-8);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        /* HDFC Life Logo SVG */
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+        }
+
+        .header-title-block {
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid rgba(255,255,255,0.15);
+            padding-left: var(--space-4);
+        }
+
+        .header-app-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--color-text-white);
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+        .header-app-sub {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.55);
+            font-weight: 400;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .tagline-badge {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            background: var(--hdfc-red);
+            color: white;
+            padding: 6px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .tagline-badge::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 2px;
+        }
+
+        /* ================================================================
+           Main Layout
+           ================================================================ */
+        .app-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: var(--space-6);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-6);
+            margin-bottom: var(--space-6);
+        }
+
+        @media (max-width: 768px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .top-header { padding: 0 var(--space-4); }
+            .app-container { padding: var(--space-4); }
+        }
+
+        /* ================================================================
+           Cards
+           ================================================================ */
+        .card {
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow var(--transition-base);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: var(--space-5);
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            color: var(--color-text-primary);
+        }
+
+        .card-title .step-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-full);
+            background: var(--hdfc-red);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        /* ================================================================
+           Upload Area
+           ================================================================ */
+        .upload-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-2);
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-8) var(--space-6);
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            background: var(--color-bg-input);
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--hdfc-red);
+            background: var(--hdfc-red-light);
+        }
+
+        .upload-zone.has-file {
+            border-color: var(--color-success);
+            background: #f0fdf4;
+        }
+
+        .upload-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            background: var(--hdfc-red-light);
+            margin-bottom: var(--space-3);
+        }
+
+        .upload-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: var(--hdfc-red);
+        }
+
+        .upload-text {
+            color: var(--color-text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .upload-text strong {
+            color: var(--color-text-primary);
+            font-weight: 600;
+        }
+
+        .upload-hint {
+            color: var(--color-text-muted);
+            font-size: 0.75rem;
+            margin-top: var(--space-1);
+        }
+
+        #csvInput { display: none; }
+
+        .file-info {
+            display: none;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-3) var(--space-4);
+            background: var(--color-bg-input);
+            border-radius: var(--radius-md);
+            margin-top: var(--space-4);
+            border: 1px solid var(--color-border);
+        }
+
+        .file-info.visible { display: flex; }
+
+        .file-info .file-icon { font-size: 1.2rem; }
+
+        .file-info .file-details { flex: 1; }
+
+        .file-info .file-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--color-text-primary);
+        }
+
+        .file-info .file-meta {
+            font-size: 0.7rem;
+            color: var(--color-text-muted);
+        }
+
+        .file-info .file-remove {
+            background: none;
+            border: none;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: var(--space-1);
+            transition: color var(--transition-fast);
+            line-height: 1;
+        }
+
+        .file-info .file-remove:hover {
+            color: var(--color-danger);
+        }
+
+        .upload-status {
+            margin-top: var(--space-3);
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            display: none;
+        }
+
+        .upload-status.visible { display: block; }
+        .upload-status.success {
+            background: #f0fdf4;
+            color: var(--color-success);
+            border: 1px solid #bbf7d0;
+        }
+        .upload-status.error {
+            background: #fef2f2;
+            color: var(--color-danger);
+            border: 1px solid #fecaca;
+        }
+        .upload-status.info {
+            background: #eff6ff;
+            color: var(--color-info);
+            border: 1px solid #bfdbfe;
+        }
+
+        /* ================================================================
+           Buttons
+           ================================================================ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            padding: 10px 22px;
+            font-family: var(--font-family);
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            min-height: 40px;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: var(--hdfc-red);
+            color: white;
+            box-shadow: 0 2px 8px rgba(237,28,36,0.25);
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: var(--hdfc-red-dark);
+            box-shadow: 0 4px 12px rgba(237,28,36,0.35);
+        }
+
+        .btn-danger {
+            background: var(--color-danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--color-text-secondary);
+            border: 1px solid var(--color-border);
+        }
+        .btn-outline:hover:not(:disabled) {
+            border-color: var(--hdfc-navy);
+            color: var(--hdfc-navy);
+            background: #f8fafc;
+        }
+
+        .actions-row {
+            display: flex;
+            gap: var(--space-3);
+            margin-top: var(--space-5);
+            flex-wrap: wrap;
+        }
+
+        /* ================================================================
+           Progress Section
+           ================================================================ */
+        .progress-section { display: none; }
+        .progress-section.visible { display: block; }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-1);
+        }
+
+        .progress-percentage {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--hdfc-navy);
+        }
+
+        .progress-meta {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            margin-bottom: var(--space-4);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--hdfc-red) 0%, var(--hdfc-red-dark) 100%);
+            border-radius: var(--radius-full);
+            transition: width var(--transition-base), background var(--transition-base);
+            width: 0%;
+            position: relative;
+        }
+
+        .progress-bar-fill.completed {
+            background: linear-gradient(90deg, #16a34a 0%, #15803d 100%);
+        }
+
+        .progress-bar-fill.completed::after {
+            animation: none;
+        }
+
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .current-status {
+            padding: var(--space-3) var(--space-4);
+            background: var(--color-bg-input);
+            border-radius: var(--radius-md);
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            border: 1px solid var(--color-border);
+            margin-bottom: var(--space-5);
+        }
+
+        .current-status .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid #e2e8f0;
+            border-top-color: var(--hdfc-red);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ================================================================
+           Stats Grid
+           ================================================================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: var(--color-border);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .stat-card {
+            padding: var(--space-4);
+            background: white;
+            text-align: left;
+            border-left: 3px solid transparent;
+        }
+
+        .stat-card:nth-child(1) { border-left-color: var(--color-info); }
+        .stat-card:nth-child(2) { border-left-color: var(--hdfc-red); }
+        .stat-card:nth-child(3) { border-left-color: var(--color-success); }
+        .stat-card:nth-child(4) { border-left-color: var(--color-danger); }
+
+        .stat-label {
+            font-size: 0.65rem;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .stat-value.total   { color: var(--color-info); }
+        .stat-value.success { color: var(--color-success); }
+        .stat-value.failed  { color: var(--color-danger); }
+        .stat-value.time    { color: var(--hdfc-red); font-size: 1.1rem; }
+
+        @media (max-width: 500px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* ================================================================
+           Completion Banner
+           ================================================================ */
+        .completion-banner {
+            display: none;
+            padding: var(--space-5);
+            border-radius: var(--radius-md);
+            text-align: center;
+            margin-top: var(--space-5);
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        .completion-banner.visible { display: block; }
+
+        .completion-banner.success-banner {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+
+        .completion-banner.partial-banner {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .completion-icon { font-size: 2rem; margin-bottom: var(--space-2); }
+
+        .completion-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin-bottom: var(--space-1);
+        }
+
+        .completion-detail {
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+        }
+
+        .completion-path {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin-top: var(--space-3);
+            padding: var(--space-2) var(--space-3);
+            background: var(--color-bg-input);
+            border-radius: var(--radius-sm);
+            font-size: 0.7rem;
+            color: var(--hdfc-navy);
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            border: 1px solid var(--color-border);
+        }
+
+        /* ================================================================
+           Failed Records
+           ================================================================ */
+        .failed-section { display: none; margin-top: var(--space-5); }
+        .failed-section.visible { display: block; }
+
+        .failed-list {
+            list-style: none;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .failed-list li {
+            padding: var(--space-2) var(--space-3);
+            background: #fef2f2;
+            border-radius: var(--radius-sm);
+            margin-bottom: var(--space-2);
+            font-size: 0.8rem;
+            border-left: 3px solid var(--color-danger);
+            display: flex;
+            gap: var(--space-3);
+        }
+
+        .failed-list .roll {
+            font-weight: 600;
+            color: var(--color-text-primary);
+            white-space: nowrap;
+        }
+
+        .failed-list .reason {
+            color: var(--color-text-muted);
+            flex: 1;
+        }
+
+        /* ================================================================
+           Log Console
+           ================================================================ */
+        .log-console {
+            background: var(--hdfc-navy-dark);
+            border-radius: var(--radius-md);
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+            font-size: 0.7rem;
+            line-height: 1.8;
+        }
+
+        .log-console::-webkit-scrollbar { width: 5px; }
+        .log-console::-webkit-scrollbar-track { background: transparent; }
+        .log-console::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.12);
+            border-radius: var(--radius-full);
+        }
+
+        .log-entry {
+            padding: 2px var(--space-4);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            display: flex;
+            gap: var(--space-3);
+            color: rgba(255,255,255,0.7);
+        }
+
+        .log-entry:hover { background: rgba(255,255,255,0.03); }
+
+        .log-entry .log-time {
+            color: rgba(255,255,255,0.35);
+            white-space: nowrap;
+            min-width: 72px;
+        }
+
+        .log-entry .log-level {
+            font-weight: 700;
+            min-width: 52px;
+            text-transform: uppercase;
+            font-size: 0.6rem;
+            letter-spacing: 0.04em;
+            padding: 1px 5px;
+            border-radius: 3px;
+            text-align: center;
+            height: fit-content;
+            margin-top: 3px;
+        }
+
+        .log-entry .log-level.INFO    { color: #60a5fa; background: rgba(96,165,250,0.12); }
+        .log-entry .log-level.WARNING  { color: #fbbf24; background: rgba(251,191,36,0.12); }
+        .log-entry .log-level.ERROR    { color: #f87171; background: rgba(248,113,113,0.12); }
+        .log-entry .log-level.DEBUG    { color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.05); }
+        .log-entry .log-level.CRITICAL { color: #fb7185; background: rgba(251,113,133,0.15); }
+
+        .log-entry .log-msg {
+            color: rgba(255,255,255,0.6);
+            word-break: break-word;
+        }
+
+        .log-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-3);
+        }
+
+        .log-count {
+            font-size: 0.7rem;
+            color: var(--color-text-muted);
+        }
+
+        .log-empty {
+            padding: var(--space-8);
+            text-align: center;
+            color: rgba(255,255,255,0.3);
+            font-size: 0.8rem;
+        }
+
+        /* ================================================================
+           Toast Notifications
+           ================================================================ */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: var(--space-6);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .toast {
+            padding: var(--space-3) var(--space-5);
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            animation: toastIn 0.3s ease-out;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            max-width: 360px;
+        }
+
+        .toast.success { background: var(--color-success); color: white; }
+        .toast.error   { background: var(--color-danger); color: white; }
+        .toast.info    { background: var(--color-info); color: white; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(30px); }
+        }
+
+        /* ================================================================
+           Utility
+           ================================================================ */
+        .hidden { display: none !important; }
+
+        .progress-label { font-size: 0.8rem; color: var(--color-text-muted); }
+
+        .status-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            color: var(--color-text-muted);
+            font-weight: 500;
+        }
+
+        .status-dot::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--color-text-muted);
+        }
+
+        .status-dot.active::before { background: var(--color-success); }
+    </style>
+</head>
+<body>
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ================================================================
+         Top Header — HDFC Life Branding
+         ================================================================ -->
+    <header class="top-header">
+        <div class="header-left">
+            <div class="header-logo">
+                <!-- HDFC Life Logo -->
+                <svg class="logo-icon" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Red gradient square with white diamond cutout -->
+                    <defs>
+                        <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#ed1c24;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#8b1a1a;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <!-- Outer dark red triangle (bottom-left) -->
+                    <polygon points="10,10 10,190 190,190" fill="#8b1a1a"/>
+                    <!-- Inner bright red triangle (top-right portion) -->
+                    <polygon points="10,10 190,10 190,190" fill="#ed1c24"/>
+                    <!-- White square in center -->
+                    <rect x="65" y="65" width="70" height="70" fill="white" rx="2"/>
+                </svg>
+                <div class="header-title-block">
+                    <div style="display:flex; align-items:baseline; gap:6px;">
+                        <span style="font-size:1.1rem; font-weight:800; color:white;">HDFC</span>
+                        <span style="font-size:1.1rem; font-weight:800; color:#4a90d9;">Life</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-title-block" style="border-left-color: rgba(255,255,255,0.2);">
+                <span class="header-app-name">Scorecard Download Suite</span>
+                <span class="header-app-sub">Enterprise Automation · Powered by iiiexams.org</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="tagline-badge">SAR UTHA KE JIYO</div>
+        </div>
+    </header>
+
+    <!-- ================================================================
+         Main Content
+         ================================================================ -->
+    <div class="app-container">
+
+        <!-- Two-column: Upload + Progress -->
+        <div class="main-grid">
+
+            <!-- LEFT: Upload & Configure -->
+            <section class="card" id="uploadCard">
+                <h2 class="card-title">
+                    <span class="step-badge">1</span>
+                    Upload &amp; Configure
+                </h2>
+
+                <div class="upload-label">CSV FILE</div>
+                <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="Click or drag to upload CSV file">
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 16V4m0 0L8 8m4-4l4 4M4 14v4a2 2 0 002 2h12a2 2 0 002-2v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke: #ed1c24;"/>
+                        </svg>
+                    </div>
+                    <p class="upload-text">
+                        <strong>Drop CSV here</strong> or click to browse
+                    </p>
+                    <p class="upload-hint">
+                        Supports .csv up to 10 MB · Roll Number, DOB, Exam Date
+                    </p>
+                </div>
+                <input type="file" id="csvInput" accept=".csv" aria-hidden="true">
+
+                <div class="file-info" id="fileInfo">
+                    <span class="file-icon">📊</span>
+                    <div class="file-details">
+                        <div class="file-name" id="fileName">—</div>
+                        <div class="file-meta" id="fileMeta">—</div>
+                    </div>
+                    <button class="file-remove" id="fileRemove" title="Remove file" aria-label="Remove file">✕</button>
+                </div>
+
+                <div class="upload-status" id="uploadStatus"></div>
+
+                <div class="actions-row">
+                    <button class="btn btn-primary" id="btnStartDownload" disabled>
+                        ▶ Start Processing
+                    </button>
+                    <button class="btn btn-danger hidden" id="btnCancel">
+                        ⏹ Cancel
+                    </button>
+                    <button class="btn btn-outline hidden" id="btnReset">
+                        ↺ New Upload
+                    </button>
+                </div>
+            </section>
+
+            <!-- RIGHT: Progress -->
+            <section class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-5);">
+                    <h2 class="card-title" style="margin-bottom:0;">
+                        <span class="step-badge">2</span>
+                        Progress
+                    </h2>
+                    <span class="status-dot" id="statusDot">idle</span>
+                </div>
+
+                <div class="progress-section" id="progressSection">
+                    <div class="progress-header">
+                        <span class="progress-percentage" id="progressPercent">0%</span>
+                        <span class="progress-meta">
+                            Elapsed: <strong id="statTime">0s</strong> · ETA: —
+                        </span>
+                    </div>
+
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="progressBarFill"></div>
+                    </div>
+
+                    <div class="current-status" id="currentStatus">
+                        <div class="spinner"></div>
+                        <span id="statusText">Currently processing</span>
+                        <span style="margin-left:auto; color:var(--color-text-muted);">—</span>
+                    </div>
+                </div>
+
+                <div style="margin-top:var(--space-4);">
+                    <span class="progress-label" id="progressLabel" style="display:block; margin-bottom:var(--space-3); font-size:0.7rem; color:var(--color-text-muted);">0 / 0 records</span>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total</div>
+                            <div class="stat-value total" id="statTotal">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Processed</div>
+                            <div class="stat-value" id="statProcessed" style="color:var(--hdfc-red);">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Success</div>
+                            <div class="stat-value success" id="statSuccess">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Failed</div>
+                            <div class="stat-value failed" id="statFailed">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Completion Banner -->
+                <div class="completion-banner" id="completionBanner">
+                    <div class="completion-icon" id="completionIcon">✅</div>
+                    <div class="completion-title" id="completionTitle">Processing Complete</div>
+                    <div class="completion-detail" id="completionDetail">—</div>
+                    <div class="completion-path" id="completionPath">—</div>
+                </div>
+
+                <!-- Failed Records -->
+                <div class="failed-section" id="failedSection">
+                    <h3 style="font-size: 0.8rem; font-weight: 600; color: var(--color-danger); margin-bottom: var(--space-2);">
+                        ⚠ Failed Records
+                    </h3>
+                    <ul class="failed-list" id="failedList"></ul>
+                </div>
+            </section>
+        </div>
+
+        <!-- Logs Section (full width) -->
+        <section class="card">
+            <h2 class="card-title">
+                <span class="step-badge">3</span>
+                Live Activity Logs
+            </h2>
+
+            <div class="log-toolbar">
+                <span class="log-count" id="logCount">0 entries</span>
+                <button class="btn btn-outline" id="btnClearLogs" style="padding: 4px 12px; min-height: auto; font-size: 0.7rem;">
+                    Clear
+                </button>
+            </div>
+
+            <div class="log-console" id="logConsole">
+                <div class="log-empty" id="logEmpty">No log entries yet. Upload a CSV to begin.</div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ================================================================
+         JavaScript — Identical logic, all IDs preserved
+         ================================================================ -->
+    <script>
+    (function () {
+        "use strict";
+
+        // ------------------------------------------------------------------
+        // Config
+        // ------------------------------------------------------------------
+        const API_BASE = "";
+        const POLL_INTERVAL_MS = 800;
+        const LOG_POLL_INTERVAL_MS = 1500;
+
+        // ------------------------------------------------------------------
+        // DOM References
+        // ------------------------------------------------------------------
+        const $ = (sel) => document.querySelector(sel);
+        const uploadZone      = $("#uploadZone");
+        const csvInput        = $("#csvInput");
+        const fileInfo        = $("#fileInfo");
+        const fileName        = $("#fileName");
+        const fileMeta        = $("#fileMeta");
+        const fileRemove      = $("#fileRemove");
+        const uploadStatus    = $("#uploadStatus");
+        const btnStart        = $("#btnStartDownload");
+        const btnCancel       = $("#btnCancel");
+        const btnReset        = $("#btnReset");
+        const progressSection = $("#progressSection");
+        const progressPercent = $("#progressPercent");
+        const progressLabel   = $("#progressLabel");
+        const progressBarFill = $("#progressBarFill");
+        const statusText      = $("#statusText");
+        const statusDot       = $("#statusDot");
+        const statTotal       = $("#statTotal");
+        const statProcessed   = $("#statProcessed");
+        const statSuccess     = $("#statSuccess");
+        const statFailed      = $("#statFailed");
+        const statTime        = $("#statTime");
+        const completionBanner = $("#completionBanner");
+        const completionIcon  = $("#completionIcon");
+        const completionTitle = $("#completionTitle");
+        const completionDetail = $("#completionDetail");
+        const completionPath  = $("#completionPath");
+        const failedSection   = $("#failedSection");
+        const failedList      = $("#failedList");
+        const logConsole      = $("#logConsole");
+        const logEmpty        = $("#logEmpty");
+        const logCount        = $("#logCount");
+        const btnClearLogs    = $("#btnClearLogs");
+        const toastContainer  = $("#toastContainer");
+
+        // ------------------------------------------------------------------
+        // State
+        // ------------------------------------------------------------------
+        let pollTimer = null;
+        let logPollTimer = null;
+        let isProcessing = false;
+        let csvReady = false;
+        let lastLogCount = 0;
+
+        // ------------------------------------------------------------------
+        // Utilities
+        // ------------------------------------------------------------------
+        function formatBytes(bytes) {
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+            return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+        }
+
+        function formatTime(seconds) {
+            if (seconds < 60) return Math.round(seconds) + "s";
+            const m = Math.floor(seconds / 60);
+            const s = Math.round(seconds % 60);
+            return m + "m " + s + "s";
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement("div");
+            toast.className = "toast " + type;
+            const icons = { success: "✓", error: "✕", info: "ℹ" };
+            toast.innerHTML = "<span>" + (icons[type] || "") + "</span><span>" + escapeHtml(message) + "</span>";
+            toastContainer.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = "toastOut 0.3s ease-in forwards";
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function setUploadStatus(message, type) {
+            uploadStatus.textContent = message;
+            uploadStatus.className = "upload-status visible " + type;
+        }
+
+        function clearUploadStatus() {
+            uploadStatus.className = "upload-status";
+        }
+
+        // ------------------------------------------------------------------
+        // Upload Logic
+        // ------------------------------------------------------------------
+        uploadZone.addEventListener("click", () => csvInput.click());
+        uploadZone.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") csvInput.click();
+        });
+
+        uploadZone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            uploadZone.classList.add("dragover");
+        });
+        uploadZone.addEventListener("dragleave", () => {
+            uploadZone.classList.remove("dragover");
+        });
+        uploadZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove("dragover");
+            const files = e.dataTransfer.files;
+            if (files.length > 0) handleFile(files[0]);
+        });
+
+        csvInput.addEventListener("change", () => {
+            if (csvInput.files.length > 0) handleFile(csvInput.files[0]);
+        });
+
+        fileRemove.addEventListener("click", resetUpload);
+
+        function handleFile(file) {
+            const ext = file.name.split(".").pop().toLowerCase();
+            if (ext !== "csv") {
+                showToast("Please upload a CSV file.", "error");
+                return;
+            }
+
+            fileName.textContent = file.name;
+            fileMeta.textContent = formatBytes(file.size);
+            fileInfo.classList.add("visible");
+            uploadZone.classList.add("has-file");
+            clearUploadStatus();
+
+            uploadCSV(file);
+        }
+
+        async function uploadCSV(file) {
+            btnStart.disabled = true;
+            csvReady = false;
+            setUploadStatus("Uploading and validating...", "info");
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            try {
+                const resp = await fetch(API_BASE + "/upload-csv", {
+                    method: "POST",
+                    body: formData,
+                });
+                const data = await resp.json();
+
+                if (data.success) {
+                    csvReady = true;
+                    btnStart.disabled = false;
+                    setUploadStatus(
+                        "✓ " + data.total_records + " records validated and ready.",
+                        "success"
+                    );
+                    showToast(data.total_records + " records ready!", "success");
+                } else {
+                    setUploadStatus("✕ " + data.message, "error");
+                    showToast("Validation failed", "error");
+                }
+            } catch (err) {
+                setUploadStatus("✕ Upload failed: " + err.message, "error");
+                showToast("Connection error", "error");
+            }
+        }
+
+        function resetUpload() {
+            csvInput.value = "";
+            fileInfo.classList.remove("visible");
+            uploadZone.classList.remove("has-file");
+            clearUploadStatus();
+            btnStart.disabled = true;
+            csvReady = false;
+            btnReset.classList.add("hidden");
+            btnCancel.classList.add("hidden");
+            progressSection.classList.remove("visible");
+            completionBanner.classList.remove("visible");
+            failedSection.classList.remove("visible");
+            progressBarFill.classList.remove("completed");
+            isProcessing = false;
+            statusDot.textContent = "idle";
+            statusDot.classList.remove("active");
+            stopPolling();
+        }
+
+        // ------------------------------------------------------------------
+        // Start / Cancel
+        // ------------------------------------------------------------------
+        btnStart.addEventListener("click", startDownload);
+        btnCancel.addEventListener("click", cancelDownload);
+        btnReset.addEventListener("click", resetUpload);
+
+        async function startDownload() {
+            if (!csvReady) return;
+
+            try {
+                const resp = await fetch(API_BASE + "/start-download", { method: "POST" });
+                const data = await resp.json();
+
+                if (data.success) {
+                    isProcessing = true;
+                    btnStart.disabled = true;
+                    btnCancel.classList.remove("hidden");
+                    progressSection.classList.add("visible");
+                    completionBanner.classList.remove("visible");
+                    failedSection.classList.remove("visible");
+                    statTotal.textContent = data.total_records;
+                    statusDot.textContent = "processing";
+                    statusDot.classList.add("active");
+                    showToast("Download started!", "info");
+                    startPolling();
+                } else {
+                    showToast(data.detail || "Failed to start", "error");
+                }
+            } catch (err) {
+                showToast("Connection error: " + err.message, "error");
+            }
+        }
+
+        async function cancelDownload() {
+            try {
+                await fetch(API_BASE + "/cancel", { method: "POST" });
+                showToast("Cancellation requested", "info");
+            } catch (err) {
+                showToast("Cancel failed", "error");
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Polling
+        // ------------------------------------------------------------------
+        function startPolling() {
+            stopPolling();
+            pollTimer = setInterval(pollProgress, POLL_INTERVAL_MS);
+            logPollTimer = setInterval(pollLogs, LOG_POLL_INTERVAL_MS);
+        }
+
+        function stopPolling() {
+            if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+            if (logPollTimer) { clearInterval(logPollTimer); logPollTimer = null; }
+        }
+
+        async function pollProgress() {
+            try {
+                const resp = await fetch(API_BASE + "/progress");
+                const data = await resp.json();
+
+                // Update stats
+                progressPercent.textContent = Math.round(data.percentage) + "%";
+                progressLabel.textContent = data.current_record + " / " + data.total_records + " records";
+                progressBarFill.style.width = data.percentage + "%";
+                statusText.textContent = data.message;
+                statTotal.textContent = data.total_records;
+                statProcessed.textContent = data.current_record;
+                statSuccess.textContent = data.success_count;
+                statFailed.textContent = data.failed_count;
+                statTime.textContent = formatTime(data.elapsed_seconds);
+
+                // Check completion
+                if (data.status === "completed" || data.status === "failed" || data.status === "cancelled") {
+                    isProcessing = false;
+                    stopPolling();
+                    btnCancel.classList.add("hidden");
+                    btnReset.classList.remove("hidden");
+                    statusDot.textContent = data.status;
+                    statusDot.classList.remove("active");
+
+                    // Turn progress bar green on completion
+                    progressBarFill.classList.add("completed");
+
+                    // Hide spinner
+                    const spinner = document.querySelector(".current-status .spinner");
+                    if (spinner) spinner.style.display = "none";
+
+                    // Show completion banner
+                    showCompletion(data);
+
+                    // Fetch failed records
+                    fetchStatus();
+
+                    // Final log poll
+                    pollLogs();
+                }
+            } catch (err) {
+                // Silently ignore polling errors
+            }
+        }
+
+        function showCompletion(data) {
+            completionBanner.classList.add("visible");
+
+            if (data.failed_count === 0 && data.success_count > 0) {
+                completionBanner.className = "completion-banner visible success-banner";
+                completionIcon.textContent = "✅";
+                completionTitle.textContent = "All Downloads Complete!";
+            } else if (data.success_count === 0) {
+                completionBanner.className = "completion-banner visible partial-banner";
+                completionIcon.textContent = "❌";
+                completionTitle.textContent = "All Downloads Failed";
+            } else {
+                completionBanner.className = "completion-banner visible partial-banner";
+                completionIcon.textContent = "⚠️";
+                completionTitle.textContent = "Processing Completed with Errors";
+            }
+
+            completionDetail.textContent =
+                data.success_count + " succeeded, " +
+                data.failed_count + " failed out of " +
+                data.total_records + " records in " +
+                formatTime(data.elapsed_seconds);
+
+            completionPath.textContent = "📂 " + data.download_folder;
+
+            showToast("Processing complete!", data.failed_count === 0 ? "success" : "info");
+        }
+
+        async function fetchStatus() {
+            try {
+                const resp = await fetch(API_BASE + "/status");
+                const data = await resp.json();
+
+                if (data.failed_records && data.failed_records.length > 0) {
+                    failedSection.classList.add("visible");
+                    failedList.innerHTML = data.failed_records.map(fr =>
+                        '<li><span class="roll">' + escapeHtml(fr.roll_number) + '</span>' +
+                        '<span class="reason">' + escapeHtml(fr.reason) + '</span></li>'
+                    ).join("");
+                }
+            } catch (err) {
+                // ignore
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Log Polling
+        // ------------------------------------------------------------------
+        async function pollLogs() {
+            try {
+                const resp = await fetch(API_BASE + "/logs");
+                const data = await resp.json();
+                const logs = data.logs || [];
+
+                if (logs.length === lastLogCount) return;
+                lastLogCount = logs.length;
+
+                logCount.textContent = logs.length + " entries";
+
+                if (logs.length === 0) {
+                    logEmpty.style.display = "block";
+                    return;
+                }
+
+                logEmpty.style.display = "none";
+
+                // Render only last 500 entries for performance
+                const recent = logs.slice(-500);
+                const html = recent.map(entry => {
+                    const time = entry.timestamp ? entry.timestamp.split(" ")[1] || entry.timestamp : "";
+                    return '<div class="log-entry">' +
+                        '<span class="log-time">' + escapeHtml(time) + '</span>' +
+                        '<span class="log-level ' + entry.level + '">' + entry.level + '</span>' +
+                        '<span class="log-msg">' + escapeHtml(entry.message) + '</span>' +
+                        '</div>';
+                }).join("");
+
+                logConsole.innerHTML = html;
+                logConsole.scrollTop = logConsole.scrollHeight;
+            } catch (err) {
+                // ignore
+            }
+        }
+
+        btnClearLogs.addEventListener("click", () => {
+            logConsole.innerHTML = '<div class="log-empty">Logs cleared.</div>';
+            logCount.textContent = "0 entries";
+            lastLogCount = 0;
+        });
+
+        // Initial log poll
+        pollLogs();
+        // Start a slow background log poll even before processing
+        setInterval(pollLogs, 5000);
+    })();
+    </script>
+</body>
+</html>
